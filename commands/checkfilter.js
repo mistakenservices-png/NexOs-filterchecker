@@ -77,25 +77,37 @@ module.exports = {
 			}
 
 			const data = await response.json();
+			const checkers = data.checkers || [];
 
-			const isBlocked = data.blocked === true;
+			if (!checkers || checkers.length === 0) {
+				return await interaction.editReply({
+					embeds: [
+						new EmbedBuilder()
+							.setColor(0xFF6B6B)
+							.setTitle('❌ No Data')
+							.setDescription(`No filter checker data available for: \`${url.hostname}\``)
+							.setFooter({ text: 'Nexos Filter Checker' })
+							.setTimestamp()
+					]
+				});
+			}
+
+			const filterList = checkers.map(checker => {
+				const emoji = checker.emoji || '🔍';
+				const status = checker.blocked ? '✅' : '❌';
+				const category = checker.category || 'Unknown';
+				return `${emoji} ${checker.name} ▸ ${category} - ${status}`;
+			}).join('\n');
+
+			const blockedCount = checkers.filter(c => c.blocked).length;
+			const totalCount = checkers.length;
 
 			const embed = new EmbedBuilder()
-				.setTitle(isBlocked ? '🚫 Blocked' : '✅ Allowed')
-				.setColor(isBlocked ? 0xFF0000 : 0x00FF00)
+				.setTitle(`🛡️ Filter Checker Results`)
+				.setColor(0x0099FF)
 				.addFields(
 					{ name: 'Website', value: `\`${url.hostname}\``, inline: false },
-					{ name: 'Status', value: isBlocked ? 'This website is blocked' : 'This website is allowed', inline: false },
-					{
-						name: 'Category',
-						value: data.category || 'Unknown',
-						inline: true
-					},
-					{
-						name: 'Confidence',
-						value: `${(data.confidence * 100 || 0).toFixed(2)}%`,
-						inline: true
-					}
+					{ name: `Checkers (${blockedCount}/${totalCount} blocked)`, value: filterList || 'No data', inline: false }
 				)
 				.setFooter({ text: 'Nexos Filter Checker' })
 				.setTimestamp();
