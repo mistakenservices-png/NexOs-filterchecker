@@ -40,11 +40,10 @@ module.exports = {
 			}
 
 			const response = await fetch(
-				`https://api.nexos-filterchecker.com/check?url=${encodeURIComponent(url.hostname)}`,
+				`https://live.glseries.net/api/v1/check?token=${process.env.GLSERIES_TOKEN}&url=${encodeURIComponent(url.hostname)}`,
 				{
 					method: 'GET',
 					headers: {
-						'Authorization': `Bearer ${process.env.NEXOS_API_KEY}`,
 						'Content-Type': 'application/json'
 					}
 				}
@@ -77,7 +76,7 @@ module.exports = {
 			}
 
 			const data = await response.json();
-			const checkers = data.checkers || [];
+			const checkers = data.results || data.checkers || [];
 
 			if (!checkers || checkers.length === 0) {
 				return await interaction.editReply({
